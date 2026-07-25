@@ -1,0 +1,174 @@
+<!doctype html>
+<!--
+  AUTO-SYNCED MIRROR NOTICE
+  Source of truth: the private MunerisUK/mediahelm-live repo, docs/ folder.
+  This page is mirrored to the public MunerisUK/mediahelm-live-docs repo by CI
+  (.github/workflows/sync-docs.yml). Do NOT edit the copy in mediahelm-live-docs —
+  changes there are overwritten on the next sync. Edit in the MediaHelm Live repo.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IPTV to Plex, Emby &amp; Jellyfin: Live TV from an M3U (2026 guide)</title>
+<meta name="description" content="Turn any IPTV M3U into reliable Live TV for Plex, Emby & Jellyfin with a unified XMLTV guide — a simpler alternative to xTeVe and Threadfin. Step-by-step 2026 guide.">
+<link rel="canonical" href="https://munerisuk.github.io/mediahelm-live-docs/iptv-plex-emby-jellyfin.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="IPTV to Plex, Emby & Jellyfin: Live TV from an M3U (2026 guide)">
+<meta property="og:description" content="Turn any IPTV M3U into reliable Live TV for Plex, Emby & Jellyfin with a unified guide — a simpler alternative to xTeVe and Threadfin.">
+<style>
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:#0c0f14;color:#e8ecf3;line-height:1.65}
+.wrap{max-width:800px;margin:0 auto;padding:36px 26px 70px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.logo{width:34px;height:34px}
+.brand{font-size:20px;font-weight:800}.brand span{background:linear-gradient(90deg,#ff7a18,#ffb347);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.nav a{color:#9aa4b6;text-decoration:none;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid transparent}
+.nav a:hover{color:#e8ecf3;border-color:#273042}
+h1{font-size:27px;margin:14px 0 4px;line-height:1.25}
+.updated{color:#9aa4b6;font-size:13px;margin:0 0 8px}
+h2{font-size:19px;margin:32px 0 6px;border-bottom:1px solid #273042;padding-bottom:6px}
+h3{font-size:15.5px;margin:20px 0 4px}
+a{color:#ffb347}
+.callout{border-left:3px solid #ff7a18;background:#141923;border:1px solid #273042;border-radius:10px;padding:14px 16px;margin:16px 0;font-size:15px}
+.callout b{color:#e8ecf3}
+ul,ol{padding-left:20px}li{margin:6px 0}
+pre{background:#0a0d12;border:1px solid #273042;border-radius:10px;padding:13px 15px;overflow:auto;color:#d6deea;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;color:#ffd9b0}
+.cta{display:inline-block;margin:8px 0;padding:12px 20px;border-radius:12px;font-weight:700;text-decoration:none;background:linear-gradient(135deg,#ff7a18,#ffb347);color:#11151c}
+.faq b{color:#e8ecf3}
+.muted{color:#9aa4b6;font-size:13px}
+footer{margin-top:44px;border-top:1px solid #273042;padding-top:18px;color:#9aa4b6;font-size:12.5px;text-align:center}
+footer a{color:#9aa4b6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-label="MediaHelm Live">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a18"/><stop offset="1" stop-color="#ffb347"/></linearGradient></defs>
+      <rect x="6" y="18" width="52" height="38" rx="7" fill="#11151c" stroke="url(#g)" stroke-width="3"/>
+      <path d="M20 18 L32 6 L44 18" fill="none" stroke="url(#g)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="32" cy="6" r="2.6" fill="#ffb347"/><circle cx="44" cy="37" r="9" fill="none" stroke="url(#g)" stroke-width="3"/>
+      <line x1="44" y1="37" x2="44" y2="30" stroke="#ffb347" stroke-width="3" stroke-linecap="round"/>
+      <rect x="15" y="40" width="4" height="7" rx="1.5" fill="url(#g)"/><rect x="22" y="35" width="4" height="12" rx="1.5" fill="url(#g)"/><rect x="29" y="30" width="4" height="17" rx="1.5" fill="url(#g)"/>
+    </svg>
+    <div class="brand">MediaHelm <span>Live</span></div>
+    <nav class="nav"><a href="index.html">Home</a><a href="install.html">Install</a><a href="user-guide.html">User Guide</a><a href="acceptable-use.html">Acceptable Use</a></nav>
+  </header>
+
+  <h1>How to get IPTV into Plex, Emby &amp; Jellyfin as proper Live TV</h1>
+  <p class="updated">2026 guide · Muneris Management Ltd</p>
+
+  <p>Plex, Emby and Jellyfin all have excellent Live TV &amp; DVR features — but only if the server can see a
+    <em>tuner</em>. An IPTV M3U playlist isn't a tuner, so most people reach for tools like <strong>xTeVe</strong> or
+    <strong>Threadfin</strong> and then lose a weekend to fiddly guide mapping, streams that buffer and drop, and
+    phantom "all tuners busy" errors. This guide shows a cleaner way to turn your own IPTV playlist into reliable
+    Live TV — using <strong>MediaHelm Live</strong> — and also explains the manual route so you understand what's
+    happening under the hood.</p>
+
+  <div class="callout"><b>Before you start:</b> these tools supply <b>no channels</b>. You bring your own
+    <b>lawful</b> M3U playlist (your own tuner, or a service you legitimately subscribe to). MediaHelm Live is just
+    the bridge — you are responsible for the legality of the sources you connect.</div>
+
+  <h2>Why a media server won't take an M3U directly</h2>
+  <p>Plex, Emby and Jellyfin expect a network tuner that speaks the <strong>HDHomeRun</strong> protocol — the same
+    standard used by SiliconDust's hardware tuners. They also want an <strong>XMLTV</strong> guide so the programme
+    listings line up. An M3U playlist is neither of those things: it's just a list of stream URLs. To bridge the gap
+    you need something that <em>emulates an HDHomeRun tuner</em>, exposes your channels through it, and serves a
+    matching XMLTV guide. That's exactly what a "tuner bridge" does.</p>
+
+  <h2>The quick way (recommended): MediaHelm Live</h2>
+  <p>MediaHelm Live is a single Docker container that emulates an HDHomeRun tuner, ingests your M3U, and serves a
+    unified guide — with a setup wizard instead of hand-edited config files. It runs on amd64 and arm64, so it's at
+    home on a Synology, QNAP, unRAID box or a mini-PC.</p>
+
+  <h3>1. Install (one container)</h3>
+  <pre><code>docker run -d --name mediahelm-live --restart unless-stopped \
+  --network host \
+  -v mediahelm-live-config:/config \
+  ghcr.io/munerisuk/mediahelm-live:latest</code></pre>
+  <p>Then open <code>http://&lt;your-server-ip&gt;:5004</code> and accept the Acceptable Use Policy to start the
+    wizard.</p>
+
+  <h3>2. Add your source</h3>
+  <p>In the wizard, either click a free community-maintained provider preset (its guide is detected automatically),
+    or paste your own <strong>M3U URL</strong>. You can add more than one — channels from every source are merged
+    into a single lineup.</p>
+
+  <h3>3. Set up the guide (EPG)</h3>
+  <p>Leave <em>auto-detect</em> on and preset guides load themselves. Only add an extra <strong>XMLTV</strong> URL
+    if your playlist needs its own guide. MediaHelm Live merges everything into one clean EPG.</p>
+
+  <h3>4. Trim the lineup</h3>
+  <p>Untick categories you don't watch. A huge lineup is the most common reason Plex refuses to save a tuner — aim
+    for a few hundred channels and it saves happily.</p>
+
+  <h3>5. Connect Plex, Emby or Jellyfin</h3>
+  <ul>
+    <li><b>Plex:</b> Settings → Live TV &amp; DVR → Set up Plex DVR. MediaHelm Live is discovered automatically;
+      then choose <em>"Use an XMLTV guide"</em> and point it at <code>http://&lt;server-ip&gt;:5004/epg.xml</code>.</li>
+    <li><b>Emby / Jellyfin:</b> add a new <b>M3U / HDHomeRun tuner</b> at
+      <code>http://&lt;server-ip&gt;:5004/lineup.json</code> and set the guide to
+      <code>http://&lt;server-ip&gt;:5004/epg.xml</code>.</li>
+  </ul>
+  <p>That's it — your channels appear as native Live TV, guide and all. <a href="install.html">Full install
+    guide →</a></p>
+
+  <h2>The manual way (xTeVe / Threadfin)</h2>
+  <p>If you'd rather assemble it yourself, xTeVe and its successor Threadfin do the same core job: they emulate an
+    HDHomeRun device and re-serve your M3U + XMLTV. Expect to spend more time on setup — manually mapping channels to
+    guide entries, editing filters, and tuning buffer settings — and to maintain the config yourself as playlists
+    change. They're capable and free; the trade-off is time and upkeep versus a guided, supported tool.</p>
+
+  <h2>Troubleshooting</h2>
+  <ul>
+    <li><b>Plex won't save the lineup.</b> The channel count is too high — trim groups until you're in the low
+      hundreds.</li>
+    <li><b>Every programme shows the same description in Plex.</b> That's a known Plex bug for airings that share a
+      title; MediaHelm Live has a toggle that works around it.</li>
+    <li><b>Streams buffer or won't start.</b> Use the ffmpeg remux mode (on by default) so awkward streams are
+      repackaged into something Plex/Emby/Jellyfin play reliably.</li>
+    <li><b>Guide is blank.</b> Confirm the XMLTV URL is reachable and that auto-detect is enabled; a 404 just means
+      that guide file doesn't exist.</li>
+  </ul>
+
+  <h2>Frequently asked questions</h2>
+  <div class="faq">
+    <p><b>Does this work with Jellyfin and Emby, or just Plex?</b><br>All three. MediaHelm Live emulates a standard
+      HDHomeRun tuner and serves XMLTV, which Plex, Emby and Jellyfin all understand.</p>
+    <p><b>Does it include any channels?</b><br>No. It ships empty — you provide your own lawful M3U sources. It's a
+      neutral bridge and supplies no content.</p>
+    <p><b>Is it free?</b><br>There's a 30-day free trial. After that it's £16.99/year or £49.99 for a lifetime
+      licence.</p>
+    <p><b>Will it run on my NAS?</b><br>Yes — it's a single container for amd64 and arm64, so Synology, QNAP and
+      unRAID are all fine.</p>
+  </div>
+
+  <h2>Get started</h2>
+  <p>Turn your IPTV playlist into reliable Live TV in about five minutes.</p>
+  <p><a class="cta" href="https://muneris.lemonsqueezy.com/">Start the free 30-day trial →</a></p>
+  <p class="muted">MediaHelm Live is a neutral tuner bridge and provides no channels. You are responsible for the
+    legality of the sources you connect. See the <a href="acceptable-use.html">Acceptable Use Policy</a>.</p>
+
+  <footer>
+    MediaHelm Live — a Muneris Management product · © 2026 Muneris Management Ltd · Registered in England &amp; Wales, no. 09096411<br>
+    <a href="index.html">Home</a> · <a href="install.html">Install</a> · <a href="user-guide.html">User Guide</a> · <a href="acceptable-use.html">Acceptable Use</a> · <a href="legal.html">Terms &amp; Privacy</a>
+  </footer>
+</div>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type":"Question","name":"Does this work with Jellyfin and Emby, or just Plex?","acceptedAnswer":{"@type":"Answer","text":"All three. MediaHelm Live emulates a standard HDHomeRun tuner and serves XMLTV, which Plex, Emby and Jellyfin all understand."}},
+    {"@type":"Question","name":"Does it include any channels?","acceptedAnswer":{"@type":"Answer","text":"No. It ships empty — you provide your own lawful M3U sources. It is a neutral bridge and supplies no content."}},
+    {"@type":"Question","name":"Is it free?","acceptedAnswer":{"@type":"Answer","text":"There is a 30-day free trial. After that it is £16.99 per year or £49.99 for a lifetime licence."}},
+    {"@type":"Question","name":"Will it run on my NAS?","acceptedAnswer":{"@type":"Answer","text":"Yes — it is a single container for amd64 and arm64, so Synology, QNAP and unRAID are all supported."}}
+  ]
+}
+</script>
+</body>
+</html>
