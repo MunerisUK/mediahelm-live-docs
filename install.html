@@ -203,6 +203,12 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:34px;border-t
     starts with a blank config and you'll have to re-add your sources, guide and channel mappings. MediaHelm Live
     warns on the dashboard if it detects this.</div>
 
+  <h2 id="menu">Operations menu (QNAP / any Docker host)</h2>
+  <p>The easiest way to install, update, back up and roll back is the MediaHelm Live operations menu. Download it once over SSH:</p>
+  <pre><code>curl -fsSL -o mediahelm-live.sh https://munerisuk.github.io/mediahelm-live-docs/mediahelm-live.sh
+chmod +x mediahelm-live.sh &amp;&amp; ./mediahelm-live.sh</code></pre>
+  <p><b>Update to latest</b> backs up your config, pulls the new version, checks it starts, and rolls back automatically if it doesn't. Coming from Tunaar? Choose <b>Migrate from Tunaar</b> — your settings and licence carry over. For scheduled updates run <code>./mediahelm-live.sh -y update</code> from cron.</p>
+
   <h2 id="updates">Automatic updates</h2>
   <p>Two ways to stay current — pick one.</p>
 
