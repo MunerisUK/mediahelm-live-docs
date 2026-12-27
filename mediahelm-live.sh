@@ -14,7 +14,7 @@
 # SPDX-License-Identifier: LicenseRef-Proprietary
 set -u
 
-MENU_VERSION="2.0"
+MENU_VERSION="2.1"
 IMAGE="${MHL_IMAGE:-ghcr.io/munerisuk/mediahelm-live:latest}"
 NAME="${MHL_NAME:-mediahelm-live}"
 OLD_NAME="${MHL_OLD_NAME:-tunaar}"
@@ -121,7 +121,7 @@ do_update() {
   local src old
   if exists "$NAME"; then src="$(config_mount "$NAME")"
   elif exists "$OLD_NAME"; then warn "Only the old '$OLD_NAME' container exists — use Migrate first."; return 1
-  else warn "Nothing installed yet — use First-time install."; return 1; fi
+  else warn "Nothing installed yet — use First-time setup."; return 1; fi
   [ -z "$src" ] && { err "Couldn't find the /config mount — aborting."; return 1; }
 
   backup_config "$NAME" || { err "Not updating without a backup."; return 1; }
@@ -159,7 +159,7 @@ do_install() {
 
 do_migrate() {
   if exists "$NAME"; then warn "'$NAME' already exists — use Update."; return 1; fi
-  exists "$OLD_NAME" || { warn "No '$OLD_NAME' container found — use First-time install."; return 1; }
+  exists "$OLD_NAME" || { warn "No '$OLD_NAME' container found — use First-time setup."; return 1; }
   local src; src="$(config_mount "$OLD_NAME")"
   [ -z "$src" ] && { err "Couldn't read $OLD_NAME's /config — aborting to protect it."; return 1; }
   echo "Found Tunaar config: $src"
@@ -212,7 +212,7 @@ do_version() {
   echo "Installed : ${i:-not running}"
   echo "Latest    : ${l:-unknown (offline?)}"
   if [ -n "$i" ] && [ -n "$l" ]; then
-    [ "$i" = "$l" ] && ok "Up to date." || echo "${C_Y}⬆ Update available${C_0} — choose 1) Update."
+    [ "$i" = "$l" ] && ok "Up to date." || echo "${C_Y}⬆ Update available${C_0} — choose 2) Update."
   fi
 }
 
@@ -270,7 +270,26 @@ do_uninstall() {
   exists "$NAME" || { warn "Not installed."; return 1; }
   confirm "${C_R}Remove the MediaHelm Live container?${C_0} (config and backups are KEPT)" || { echo "Cancelled."; return 1; }
   d rm -f "$NAME" >/dev/null 2>&1; exists "$WATCHTOWER" && d rm -f "$WATCHTOWER" >/dev/null 2>&1
-  ok "Removed. Reinstall any time with option 2 — your settings come back with it."
+  ok "Removed. Reinstall any time with option 1 — your settings come back with it."
+}
+
+do_recreate() {  # fresh container from the image already on this machine
+  exists "$NAME" || { warn "Not installed — use First-time setup."; return 1; }
+  local src img; src="$(config_mount "$NAME")"; img="$(d inspect -f '{{.Image}}' "$NAME" 2>/dev/null)"
+  [ -z "$src" ] && { err "Couldn't find the /config mount — aborting."; return 1; }
+  d rm -f "$NAME" >/dev/null 2>&1
+  run_container "$src" "${img:-$IMAGE}" || { err "Couldn't start the container."; return 1; }
+  health_wait && ok "Recreated (same version, settings kept)." || warn "Started, but not answering yet — check Logs."
+}
+
+do_where() {
+  local t; t="$(target)"
+  echo "Container : ${t:-not installed}"
+  echo "Image     : $IMAGE"
+  echo "Config    : $( [ -n "$t" ] && config_mount "$t" || echo — )  (mounted at /config)"
+  echo "Backups   : $BACKUP_DIR"
+  echo "This menu : $SELF"
+  echo "Change the backups folder with MHL_BACKUP_DIR=/path ./$(basename "$SELF")"
 }
 
 # ---- screen ------------------------------------------------------------------
@@ -315,41 +334,45 @@ menu_screen() {
   clear 2>/dev/null || true
   banner; echo; info_block
   section "Setup & Updates"
-  item 1  "Update to latest"        "(backup + auto-rollback)"
-  item 2  "First-time install"
-  item 3  "Migrate from Tunaar"     "(keeps settings & licence)"
-  item 4  "Roll back"               "(undo the last update)"
+  item 1  "First-time setup"        "(pull + start)"
+  item 2  "Update"                  "(backup + pull + auto-rollback)"
+  item 3  "Recreate only"           "(no pull, settings kept)"
   section "Container Control"
-  item 5  "Start";  item 6 "Stop";  item 7 "Restart"
-  item 8  "Status & health check"
+  item 4  "Start";  item 5 "Stop";  item 6 "Restart"
+  item 7  "Status & health check"
   section "Logs"
-  item 9  "Follow live logs";       item 10 "Last 200 lines"
-  section "Backups"
-  item 11 "Back up config now"
-  item 12 "Restore a backup"
+  item 8  "Follow live logs";       item 9 "Last 200 lines"
   section "Utilities"
-  item 13 "Automatic daily updates" "(Watchtower on / off)"
-  item 14 "Connection details"      "(Plex / Emby / Jellyfin)"
-  item 15 "Prune unused images"
-  item 16 "Update this menu"        "(get the latest menu)"
+  item 10 "Migrate from Tunaar"     "(keeps settings & licence)"
+  item 11 "Roll back"               "(to the previous version)"
+  item 12 "Back up config now"
+  item 13 "Restore a config backup"
+  item 14 "Automatic daily updates" "(Watchtower on / off)"
+  item 15 "Connection details"      "(Plex / Emby / Jellyfin)"
+  item 16 "Prune unused images"
+  item 17 "Where things are kept"   "(config, backups, image)"
+  item 18 "Update this menu"        "(get the latest menu)"
   echo
   printf "  ${C_R}%3s. %-24s%s${C_0}\n" 99 "Uninstall" "(config & backups kept)"
   echo; echo "    0. Exit"; echo
 }
 
 menu() {
-  [ -t 0 ] || { usage; return 2; }
-  local c
+  # MHL_MENU_STDIN=1 lets the menu read choices from a pipe (used by the tests).
+  [ -t 0 ] || [ "${MHL_MENU_STDIN:-0}" = "1" ] || { usage; return 2; }
+  local c t
   while true; do
     menu_screen
     read -r -p "  Choose: " c || exit 0
     echo
     case "$c" in
-      1) do_update;; 2) do_install;; 3) do_migrate;; 4) do_rollback;;
-      5) do_start;; 6) do_stop;; 7) do_restart;; 8) do_status;;
-      9) do_logs;; 10) do_logs200;;
-      11) local t; t="$(target)"; [ -n "$t" ] && backup_config "$t" || warn "Not installed.";;
-      12) do_restore;; 13) do_autoupdate;; 14) do_connect;; 15) do_prune;; 16) do_self_update;;
+      1) do_install;; 2) do_update;; 3) do_recreate;;
+      4) do_start;; 5) do_stop;; 6) do_restart;; 7) do_status;;
+      8) do_logs;; 9) do_logs200;;
+      10) do_migrate;; 11) do_rollback;;
+      12) t="$(target)"; [ -n "$t" ] && backup_config "$t" || warn "Not installed.";;
+      13) do_restore;; 14) do_autoupdate;; 15) do_connect;; 16) do_prune;;
+      17) do_where;; 18) do_self_update;;
       99) do_uninstall;;
       0|q|Q) echo "Bye."; exit 0;;
       *) warn "Unknown choice.";;
@@ -364,7 +387,8 @@ Usage: $(basename "$0") [command]
 
   (no command)   interactive menu
   update         back up, pull latest, health-check, roll back if it fails
-  install        first-time install
+  install        first-time setup
+  recreate       fresh container, same version (no pull)
   migrate        move an existing Tunaar container to MediaHelm Live
   rollback       return to the version before the last update
   status         container, health and version
@@ -386,6 +410,7 @@ case "$cmd" in
   menu)        menu ;;
   update)      do_update ;;
   install)     do_install ;;
+  recreate)    do_recreate ;;
   migrate)     do_migrate ;;
   rollback)    do_rollback ;;
   status)      do_status ;;

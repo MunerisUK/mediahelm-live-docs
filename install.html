@@ -111,7 +111,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:34px;border-t
     <rect x="29" y="30" width="4" height="17" rx="1.5" fill="url(#g)"/>
   </svg>
   <div class="brand">MediaHelm <span>Live</span></div>
-  <span class="ver">Install Guide · v0.9.2</span>
+  <span class="ver">Install Guide · v0.9.3</span>
   <nav class="nav">
     <a href="#capabilities">Capabilities</a>
     <a href="#requirements">Requirements</a>
@@ -138,7 +138,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:34px;border-t
     <h1>MediaHelm Live on Docker</h1>
     <p>A single-container bridge that makes IPTV playlists and real HDHomeRun tuners
        appear in Plex as one Live-TV device — with a unified guide.</p>
-    <div class="pill">Version <code>0.9.2</code></div>
+    <div class="pill">Version <code>0.9.3</code></div>
     <div class="pill">Image: <code>ghcr.io/munerisuk/mediahelm-live:latest</code></div>
     <p style="color:var(--muted);font-size:13px;margin-top:10px">30-day free trial, then £16.99/yr or £49.99 lifetime — <a href="https://muneris.lemonsqueezy.com/">get a licence</a>.</p>
   </section>
@@ -207,7 +207,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:34px;border-t
   <p>The easiest way to install, update, back up and roll back is the MediaHelm Live operations menu. Download it once over SSH:</p>
   <pre><code>curl -fsSL -o mediahelm-live.sh https://munerisuk.github.io/mediahelm-live-docs/mediahelm-live.sh
 chmod +x mediahelm-live.sh &amp;&amp; ./mediahelm-live.sh</code></pre>
-  <p><b>Update to latest</b> backs up your config, pulls the new version, checks it starts, and rolls back automatically if it doesn't. Coming from Tunaar? Choose <b>Migrate from Tunaar</b> — your settings and licence carry over. For scheduled updates run <code>./mediahelm-live.sh -y update</code> from cron.</p>
+  <p><b>1. First-time setup</b> installs it. <b>2. Update</b> backs up your config, pulls the new version, checks it starts, and rolls back automatically if it doesn't. Coming from Tunaar? Choose <b>10. Migrate from Tunaar</b> — your settings and licence carry over. The dashboard also shows a banner when a new version is out. For scheduled updates run <code>./mediahelm-live.sh -y update</code> from cron.</p>
 
   <h2 id="updates">Automatic updates</h2>
   <p>Two ways to stay current — pick one.</p>
