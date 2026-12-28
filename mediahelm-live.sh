@@ -14,7 +14,7 @@
 # SPDX-License-Identifier: LicenseRef-Proprietary
 set -u
 
-MENU_VERSION="2.2"
+MENU_VERSION="2.3"
 IMAGE="${MHL_IMAGE:-ghcr.io/munerisuk/mediahelm-live:latest}"
 NAME="${MHL_NAME:-mediahelm-live}"
 OLD_NAME="${MHL_OLD_NAME:-tunaar}"
@@ -63,10 +63,15 @@ config_mount() {
   '{{range .Mounts}}{{if eq .Destination "/config"}}{{if eq .Type "volume"}}{{.Name}}{{else}}{{.Source}}{{end}}{{end}}{{end}}' 2>/dev/null
 }
 
-server_ips() {
-  { hostname -I 2>/dev/null ||
-    ip -4 -o addr show 2>/dev/null | awk '{print $4}' | cut -d/ -f1; } |
-    tr ' ' '\n' | grep -E '^[0-9]+\.' | grep -v '^127\.' | paste -sd, - | sed 's/,/, /g'
+server_ips() {  # works on BusyBox (QNAP): no paste, often no `hostname -I` or `ip`
+  local ips
+  ips="$(hostname -I 2>/dev/null)"
+  [ -z "$ips" ] && ips="$(ip -4 -o addr show 2>/dev/null | awk '{print $4}' | cut -d/ -f1)"
+  [ -z "$ips" ] && ips="$(ifconfig 2>/dev/null | awk '/inet /{sub("addr:","",$2); print $2}')"
+  # shellcheck disable=SC2086  # unquoted on purpose: one address per word
+  printf '%s\n' $ips | grep -E '^[0-9]+\.' | grep -v '^127\.' |
+    awk '/^192\.168\./{print "0 " $0; next} /^10\./{print "1 " $0; next} {print "2 " $0}' |
+    sort -s -k1,1 | cut -d' ' -f2 | awk 'NR>1{printf ", "} {printf "%s", $0} END{print ""}'
 }
 first_ip() { local i; i="$(server_ips | cut -d, -f1)"; echo "${i:-<server-ip>}"; }
 
@@ -367,7 +372,7 @@ menu_screen() {
   item 16 "Prune unused images"
   item 17 "Where things are kept"   "(config, backups, image)"
   item 18 "Update this menu"        "(get the latest menu)"
-  item 19 "Reset dashboard password" "(break-glass: removes it)"
+  item 19 "Reset dash. password"    "(break-glass: removes it)"
   echo
   printf "  ${C_R}%3s. %-24s%s${C_0}\n" 99 "Uninstall" "(config & backups kept)"
   echo; echo "    0. Exit"; echo
