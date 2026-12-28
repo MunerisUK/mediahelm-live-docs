@@ -104,7 +104,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:34px;border-t
     <rect x="29" y="30" width="4" height="17" rx="1.5" fill="url(#g)"/>
   </svg>
   <div class="brand">MediaHelm <span>Live</span></div>
-  <span class="ver">User Guide · v0.9.3</span>
+  <span class="ver">User Guide · v0.9.4</span>
   <nav class="nav">
     <a href="install.html">Install Guide</a>
     <a class="cta" href="#plex">Add to Plex</a>
@@ -277,7 +277,20 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:34px;border-t
     <pre><code>docker pull ghcr.io/munerisuk/mediahelm-live:latest
 docker rm -f mediahelm-live &amp;&amp; docker run -d --name mediahelm-live ...   <span style="color:#6b7686"># same flags as install</span></code></pre>
     <p>Or use the dashboard's <b>Console → Update</b> button if you mounted the Docker socket. See the
-       <a href="install.html#updates">Install Guide</a> for both options.</p>
+       <a href="install.html#updates">Install Guide</a> for both options. Easiest of all: the
+       <a href="install.html#menu">operations menu</a> → <b>2. Update</b>, which backs up first and rolls back
+       automatically if the new version doesn't start. The dashboard shows a banner when an update is out.</p>
+
+    <h2 id="password">Dashboard password</h2>
+    <p>By default anyone on your home network can open the dashboard. To lock it, go to
+       <b>Settings → Security</b>, enter a password (at least 8 characters) and click <b>Set password</b>.
+       You stay logged in on that device for 30 days; other devices are asked to log in.</p>
+    <p><b>Plex, Emby and Jellyfin keep working</b> — the tuner, guide and streams never ask for the password,
+       only the dashboard, console and settings do. Changing the password logs out every other device, and
+       repeated wrong guesses are locked out for 5 minutes.</p>
+    <p>Forgotten it? On the server, run the operations menu and choose <b>19. Reset dashboard password</b>
+       (or <code>./mediahelm-live.sh reset-password</code>). It removes the password and leaves every other
+       setting — including your licence — untouched.</p>
 
     <h2 id="license">Licensing</h2>
     <p>MediaHelm Live is free to try for <b>30 days</b> — no key, no sign-up, full features from first run.
@@ -326,7 +339,7 @@ docker rm -f mediahelm-live &amp;&amp; docker run -d --name mediahelm-live ...  
   </main>
 </div>
 
-<footer><a href="index.html">Home</a> · <a href="install.html">Install</a> · <a href="acceptable-use.html">Acceptable Use</a> · <a href="legal.html">Terms, Refunds &amp; Privacy</a><br><br>MediaHelm Live v0.9.3 — IPTV &amp; HDHomeRun for Plex · Branded user guide</footer>
+<footer><a href="index.html">Home</a> · <a href="install.html">Install</a> · <a href="acceptable-use.html">Acceptable Use</a> · <a href="legal.html">Terms, Refunds &amp; Privacy</a><br><br>MediaHelm Live v0.9.4 — IPTV &amp; HDHomeRun for Plex · Branded user guide</footer>
 
 <script>
   var t=document.getElementById('tg');

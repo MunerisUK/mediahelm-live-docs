@@ -14,7 +14,7 @@
 # SPDX-License-Identifier: LicenseRef-Proprietary
 set -u
 
-MENU_VERSION="2.1"
+MENU_VERSION="2.2"
 IMAGE="${MHL_IMAGE:-ghcr.io/munerisuk/mediahelm-live:latest}"
 NAME="${MHL_NAME:-mediahelm-live}"
 OLD_NAME="${MHL_OLD_NAME:-tunaar}"
@@ -292,6 +292,21 @@ do_where() {
   echo "Change the backups folder with MHL_BACKUP_DIR=/path ./$(basename "$SELF")"
 }
 
+do_reset_password() {  # break-glass: remove the dashboard password
+  local t; t="$(target)"; [ -z "$t" ] && { warn "Not installed."; return 1; }
+  confirm "Remove the dashboard password so you can log in and set a new one?" || { echo "Cancelled."; return 1; }
+  local src img; src="$(config_mount "$t")"; img="$(d inspect -f '{{.Image}}' "$t" 2>/dev/null)"
+  [ -z "$src" ] && { err "Couldn't find the /config mount — aborting."; return 1; }
+  d stop "$t" >/dev/null 2>&1           # the app rewrites its config, so edit it while stopped
+  if d run --rm --entrypoint python -v "$src:/config" "$img" -c \
+    "import json,os;p='/config/config.json';d=json.load(open(p));d['dashboard_password_hash']='';t=p+'.tmp';f=open(t,'w');json.dump(d,f,indent=2,sort_keys=True);f.close();os.replace(t,p)"; then
+    ok "Dashboard password removed. Open http://$(first_ip):$PORT and set a new one under Settings → Security."
+  else
+    err "Couldn't edit the config — nothing changed."
+  fi
+  d start "$t" >/dev/null 2>&1
+}
+
 # ---- screen ------------------------------------------------------------------
 banner() {
   cat <<EOF
@@ -352,6 +367,7 @@ menu_screen() {
   item 16 "Prune unused images"
   item 17 "Where things are kept"   "(config, backups, image)"
   item 18 "Update this menu"        "(get the latest menu)"
+  item 19 "Reset dashboard password" "(break-glass: removes it)"
   echo
   printf "  ${C_R}%3s. %-24s%s${C_0}\n" 99 "Uninstall" "(config & backups kept)"
   echo; echo "    0. Exit"; echo
@@ -372,7 +388,7 @@ menu() {
       10) do_migrate;; 11) do_rollback;;
       12) t="$(target)"; [ -n "$t" ] && backup_config "$t" || warn "Not installed.";;
       13) do_restore;; 14) do_autoupdate;; 15) do_connect;; 16) do_prune;;
-      17) do_where;; 18) do_self_update;;
+      17) do_where;; 18) do_self_update;; 19) do_reset_password;;
       99) do_uninstall;;
       0|q|Q) echo "Bye."; exit 0;;
       *) warn "Unknown choice.";;
@@ -397,6 +413,7 @@ Usage: $(basename "$0") [command]
   restore FILE   restore config from a backup file
   logs           follow live logs
   self-update    download the latest version of this menu
+  reset-password remove the dashboard password (if you've forgotten it)
   help           this text
 
 Add -y (or MHL_ASSUME_YES=1) to answer yes to prompts, e.g. for cron.
@@ -419,6 +436,7 @@ case "$cmd" in
   restore)     do_restore "${1:-}" ;;
   logs)        do_logs ;;
   self-update) do_self_update ;;
+  reset-password) do_reset_password ;;
   help|-h|--help) usage ;;
   *)           usage; exit 2 ;;
 esac
